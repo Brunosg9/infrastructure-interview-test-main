@@ -6,14 +6,11 @@ import { logger } from './logger';
 
 async function main(): Promise<void> {
   const config = loadConfig();
-  const dataSource = createDataSource(config);
-
-  // Fail fast: if the database is unreachable at startup the process exits
-  // with a non-zero code and Kubernetes restarts it with back-off.
-  await dataSource.initialize();
+  const db = createDataSource(config);
+  await db.initialize(); // fail fast if the DB is unreachable
 
   let shuttingDown = false;
-  const app = createApp({ dataSource, isShuttingDown: () => shuttingDown });
+  const app = createApp({ dataSource: db, isShuttingDown: () => shuttingDown });
 
   const server = app.listen(config.PORT, (err?: Error) => {
     if (err) {
@@ -23,25 +20,23 @@ async function main(): Promise<void> {
     logger.info({ port: config.PORT }, 'posts-api listening');
   });
 
-  // Keep-alive must outlive the idle timeout of the proxy in front of us,
-  // otherwise the proxy may reuse a connection we just closed (sporadic 502s).
+  // Must be longer than the proxy idle timeout to avoid sporadic 502s.
   server.keepAliveTimeout = 65_000;
   server.headersTimeout = 66_000;
 
   const shutdown = (signal: NodeJS.Signals): void => {
     if (shuttingDown) return;
     shuttingDown = true;
-    logger.info({ signal }, 'shutdown started: draining in-flight requests');
+    logger.info({ signal }, 'shutting down');
 
-    const forceExit = setTimeout(() => {
-      logger.error('shutdown timed out, forcing exit');
+    const timer = setTimeout(() => {
+      logger.error('shutdown timed out');
       process.exit(1);
     }, config.SHUTDOWN_TIMEOUT_MS);
-    forceExit.unref();
+    timer.unref();
 
     server.close((closeErr) => {
-      dataSource
-        .destroy()
+      db.destroy()
         .catch((err: unknown) => logger.error({ err }, 'error closing database pool'))
         .finally(() => {
           logger.info('shutdown complete');

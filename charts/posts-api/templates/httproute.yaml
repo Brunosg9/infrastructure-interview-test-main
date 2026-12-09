@@ -1,5 +1,5 @@
 {{- if .Values.httpRoute.enabled }}
-# Only the public API path is routed; /healthz, /readyz and /metrics stay internal.
+# Only /posts is public.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:

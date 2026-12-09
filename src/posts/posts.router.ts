@@ -2,14 +2,14 @@ import { Router } from 'express';
 import type { DataSource } from 'typeorm';
 import { Post } from '../entity/Post';
 import { HttpError } from '../errors';
-import { createPostSchema, listPostsQuerySchema, postIdParamsSchema } from './posts.schema';
+import { idSchema, pageSchema, postSchema } from './posts.schema';
 
-export function postsRouter(dataSource: DataSource): Router {
+export function postsRouter(db: DataSource): Router {
   const router = Router();
-  const posts = dataSource.getRepository(Post);
+  const posts = db.getRepository(Post);
 
   router.get('/', async (req, res) => {
-    const { limit, offset } = listPostsQuerySchema.parse(req.query);
+    const { limit, offset } = pageSchema.parse(req.query);
     const items = await posts.find({
       relations: { categories: true },
       order: { id: 'ASC' },
@@ -20,7 +20,7 @@ export function postsRouter(dataSource: DataSource): Router {
   });
 
   router.get('/:id', async (req, res) => {
-    const { id } = postIdParamsSchema.parse(req.params);
+    const { id } = idSchema.parse(req.params);
     const post = await posts.findOne({ where: { id }, relations: { categories: true } });
     if (!post) {
       throw new HttpError(404, 'Post not found');
@@ -29,7 +29,7 @@ export function postsRouter(dataSource: DataSource): Router {
   });
 
   router.post('/', async (req, res) => {
-    const input = createPostSchema.parse(req.body);
+    const input = postSchema.parse(req.body);
     const saved = await posts.save(posts.create(input));
     res.status(201).location(`${req.baseUrl}/${saved.id}`).json(saved);
   });

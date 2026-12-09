@@ -1,9 +1,4 @@
-/**
- * Data source used by the TypeORM CLI during development, e.g.
- *   npm run typeorm -- migration:generate src/migration/AddSomething
- * The CLI runs against the compiled output (dist/), so no TypeScript
- * runtime loader is needed.
- */
+// Used by the TypeORM CLI: npm run typeorm -- migration:generate src/migration/<Name>
 import { loadConfig } from './config';
 import { createDataSource } from './data-source';
 

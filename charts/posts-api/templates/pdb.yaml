@@ -1,5 +1,4 @@
 {{- if .Values.podDisruptionBudget.enabled }}
-# Limits voluntary disruptions (node drains, cluster upgrades) to one pod at a time.
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
@@ -8,7 +7,6 @@ metadata:
     {{- include "posts-api.labels" . | nindent 4 }}
 spec:
   maxUnavailable: {{ .Values.podDisruptionBudget.maxUnavailable }}
-  # Pods that are not ready yet can always be evicted, so a broken rollout never blocks a drain.
   unhealthyPodEvictionPolicy: AlwaysAllow
   selector:
     matchLabels:

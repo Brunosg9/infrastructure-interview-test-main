@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
-# Builds and pushes the image from a clean, committed working tree.
-# CI does this automatically (multi-arch, signed); this script is the manual
-# fallback. Requires a prior `docker login` with an access token.
-#
-#   ./scripts/publish.sh             # tags <package.json version> and sha-<commit>
+# Manual push (CI does it automatically). Needs `docker login` and a clean tree.
+# Tags: <package.json version> and sha-<commit>.
 # shellcheck source=scripts/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 require docker git

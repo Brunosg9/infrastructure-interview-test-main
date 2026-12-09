@@ -1,6 +1,5 @@
 {{- if .Values.migrations.enabled }}
-# Applies database migrations before every install/upgrade. If it fails, the
-# release fails and the running version keeps serving traffic untouched.
+# Runs migrations before install/upgrade; a failure aborts the release.
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -23,7 +22,6 @@ spec:
         app.kubernetes.io/component: migrations
     spec:
       restartPolicy: Never
-      # Hooks run before the release's ServiceAccount exists; the job needs no API access anyway.
       automountServiceAccountToken: false
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

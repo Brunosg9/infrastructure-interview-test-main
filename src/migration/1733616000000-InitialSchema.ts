@@ -1,10 +1,5 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
-/**
- * Initial schema, equivalent to what `synchronize: true` used to create.
- * Schema changes are versioned as migrations and applied by a dedicated
- * job before a new release starts serving traffic.
- */
 export class InitialSchema1733616000000 implements MigrationInterface {
   name = 'InitialSchema1733616000000';
 

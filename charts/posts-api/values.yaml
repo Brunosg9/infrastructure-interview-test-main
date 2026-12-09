@@ -1,23 +1,15 @@
-# Default values are production-oriented. Environment-specific overrides
-# live in values-<env>.yaml files next to this one.
-
 image:
   repository: docker.io/soyinha/posts-api
-  # Defaults to the chart's appVersion. Never use a mutable tag like `latest`.
-  tag: ''
-  # Optional: pin by digest (takes precedence over the tag).
-  digest: ''
+  tag: '' # defaults to appVersion
+  digest: '' # overrides tag when set
   pullPolicy: IfNotPresent
 
-# References to existing kubernetes.io/dockerconfigjson Secrets, for private registries.
 imagePullSecrets: []
-#  - name: registry-credentials
 
 nameOverride: ''
 fullnameOverride: ''
 
-# Replica count when autoscaling is disabled. Keep >= number of zones.
-replicaCount: 3
+replicaCount: 3 # used when autoscaling is disabled
 
 autoscaling:
   enabled: true
@@ -29,8 +21,6 @@ podDisruptionBudget:
   enabled: true
   maxUnavailable: 1
 
-# Zone spreading is a hard requirement (a zone failure must not take the
-# service down); node spreading is best-effort.
 topologySpread:
   zone:
     topologyKey: topology.kubernetes.io/zone
@@ -43,8 +33,7 @@ topologySpread:
 
 priorityClassName: ''
 
-# Requests sized from load tests. No CPU limit on purpose: it causes CFS
-# throttling and latency spikes; memory limit = hard ceiling.
+# No CPU limit on purpose (avoids throttling).
 resources:
   requests:
     cpu: 100m
@@ -52,26 +41,20 @@ resources:
   limits:
     memory: 256Mi
 
-# Seconds to keep serving after SIGTERM so endpoint removal propagates to the
-# gateway before the app stops accepting connections.
 preStopSleepSeconds: 5
 terminationGracePeriodSeconds: 30
 
 app:
   logLevel: info
-  # Must be lower than terminationGracePeriodSeconds - preStopSleepSeconds.
-  shutdownTimeoutMs: 20000
-  # V8 heap ceiling, kept below the container memory limit.
-  maxOldSpaceSizeMb: 192
+  shutdownTimeoutMs: 20000 # < terminationGracePeriodSeconds - preStopSleepSeconds
+  maxOldSpaceSizeMb: 192 # < memory limit
   extraEnv: []
 
 database:
   host: ''
   port: 3306
   poolSize: 10
-  # Existing Secret with keys DB_NAME, DB_USER, DB_PASSWORD. Managed outside the
-  # chart (External Secrets / Sealed Secrets in real environments).
-  existingSecret: posts-db
+  existingSecret: posts-db # keys: DB_NAME, DB_USER, DB_PASSWORD
 
 migrations:
   enabled: true
@@ -88,7 +71,6 @@ service:
   type: ClusterIP
   port: 80
 
-# Exposure through the Gateway API (the Gateway is shared and owned by the platform).
 httpRoute:
   enabled: true
   parentRefs:
@@ -99,24 +81,20 @@ httpRoute:
   timeouts:
     request: 10s
 
-# Implementation-specific extras, used when the Gateway is Envoy Gateway.
 envoyGateway:
   backendTrafficPolicy:
     enabled: true
 
 networkPolicy:
   enabled: true
-  # Namespaces allowed to reach the pods (the gateway data plane).
   ingressFromNamespaces:
     - envoy-gateway-system
-  # Where the database lives; egress is restricted to it plus DNS.
   database:
     namespaceSelector: {}
     podSelector:
       matchLabels:
         app.kubernetes.io/name: mariadb
-    # Used instead of the selectors above for databases outside the cluster.
-    cidrs: []
+    cidrs: [] # use instead of selectors for an external database
 
 serviceAccount:
   create: true

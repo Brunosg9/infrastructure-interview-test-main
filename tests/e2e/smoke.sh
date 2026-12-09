@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Functional smoke test of a deployed environment, through its public entry point.
-#   BASE_URL=http://<gateway> ./tests/e2e/smoke.sh
+# BASE_URL=http://<gateway> ./tests/e2e/smoke.sh
 set -uo pipefail
 
 BASE_URL="${BASE_URL:?set BASE_URL, e.g. http://172.18.0.5}"
@@ -8,14 +7,14 @@ failures=0
 
 # expect <description> <expected status> <curl args...>
 expect() {
-  local description="$1" expected="$2"
+  local name="$1" want="$2"
   shift 2
-  local status
-  status=$(curl -s -o /tmp/smoke-body -w '%{http_code}' -m 10 "$@")
-  if [[ "$status" == "$expected" ]]; then
-    printf '  \033[32mPASS\033[0m %-55s %s\n' "$description" "$status"
+  local got
+  got=$(curl -s -o /tmp/smoke-body -w '%{http_code}' -m 10 "$@")
+  if [[ "$got" == "$want" ]]; then
+    printf '  \033[32mPASS\033[0m %-55s %s\n' "$name" "$got"
   else
-    printf '  \033[31mFAIL\033[0m %-55s got %s, expected %s: %s\n' "$description" "$status" "$expected" "$(head -c 200 /tmp/smoke-body)"
+    printf '  \033[31mFAIL\033[0m %-55s got %s, expected %s: %s\n' "$name" "$got" "$want" "$(head -c 200 /tmp/smoke-body)"
     failures=$((failures + 1))
   fi
 }

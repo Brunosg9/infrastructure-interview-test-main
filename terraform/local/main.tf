@@ -1,10 +1,5 @@
-# Declarative alternative to scripts/cluster-up.sh + scripts/deploy.sh:
-# creates the 3-zone kind cluster, the platform add-ons and the application.
-#
-# Native providers manage the cluster, Helm releases, namespace and secrets.
-# A few steps that have no provider equivalent for kind (side-loading the image,
-# the cloud-provider-kind container, CRD-based manifests that must exist only
-# after their CRDs are installed) use local-exec with docker/kind/kubectl.
+# Same as scripts/cluster-up.sh + scripts/deploy.sh.
+# local-exec is used only where kind has no provider equivalent.
 
 locals {
   repo_root   = abspath("${path.module}/../..")

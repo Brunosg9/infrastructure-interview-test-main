@@ -1,10 +1,6 @@
 {{- if and .Values.httpRoute.enabled .Values.envoyGateway.backendTrafficPolicy.enabled }}
-# Envoy Gateway specific resilience for this route:
-# - retries only when the request provably never reached the application
-#   (connection failure / refused stream / 503 from a draining pod), so
-#   non-idempotent POSTs are never executed twice;
-# - passive health checking ejects a pod that keeps failing (e.g. on a node
-#   that died) before Kubernetes removes it from the endpoints.
+# Retry only when the request never reached the app (safe for POST);
+# eject failing pods before Kubernetes notices a dead node.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: BackendTrafficPolicy
 metadata:

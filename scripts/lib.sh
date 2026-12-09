@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
-# Shared settings and helpers for the scripts in this folder.
-# Tool and add-on versions are pinned here so every environment is reproducible.
+# Shared settings, pinned versions and helpers.
 
 set -euo pipefail
 
-# Variables below are consumed by the scripts that source this file.
-# shellcheck disable=SC2034
+# shellcheck disable=SC2034 # used by the scripts that source this file
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 CLUSTER_NAME="${CLUSTER_NAME:-posts}"
@@ -32,7 +30,6 @@ require() {
 kctx() { echo "kind-${CLUSTER_NAME}"; }
 k() { kubectl --context "$(kctx)" "$@"; }
 
-# Public address of the shared gateway (LoadBalancer IP assigned by cloud-provider-kind).
 gateway_address() {
   k -n envoy-gateway-system get gateway public -o jsonpath='{.status.addresses[0].value}'
 }

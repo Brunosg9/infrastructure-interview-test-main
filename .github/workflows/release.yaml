@@ -1,6 +1,4 @@
-# Opens/updates a release PR from Conventional Commits (version bump +
-# CHANGELOG). Merging it creates the vX.Y.Z tag, which triggers the `ci`
-# workflow to build, test and publish the versioned image.
+# Release PR from Conventional Commits; merging it tags vX.Y.Z and triggers ci.
 name: release
 
 on:
@@ -17,7 +15,7 @@ jobs:
     steps:
       - uses: googleapis/release-please-action@v4
         with:
-          # A PAT/App token is needed so the tag it creates triggers the ci workflow.
+          # PAT so the created tag triggers ci.
           token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json

@@ -2,9 +2,9 @@ import { Router } from 'express';
 import type { DataSource } from 'typeorm';
 import { logger } from './logger';
 
-const READINESS_DB_TIMEOUT_MS = 1_000;
+const DB_CHECK_TIMEOUT_MS = 1_000;
 
-export interface HealthDependencies {
+export interface HealthDeps {
   dataSource: Pick<DataSource, 'query'>;
   isShuttingDown: () => boolean;
 }
@@ -17,15 +17,9 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
-/**
- * - /healthz (liveness): the process is up and the event loop responds.
- *   Deliberately has no dependencies, so a database outage never makes
- *   Kubernetes restart every pod.
- * - /readyz (readiness): the pod can serve traffic right now. Fails while
- *   shutting down (so it is removed from load balancing) or when the
- *   database is unreachable.
- */
-export function healthRouter({ dataSource, isShuttingDown }: HealthDependencies): Router {
+// /healthz: process is alive (no DB check, so a DB outage doesn't restart pods).
+// /readyz: pod can take traffic (DB reachable and not shutting down).
+export function healthRouter({ dataSource, isShuttingDown }: HealthDeps): Router {
   const router = Router();
 
   router.get('/healthz', (_req, res) => {
@@ -38,10 +32,10 @@ export function healthRouter({ dataSource, isShuttingDown }: HealthDependencies)
       return;
     }
     try {
-      await withTimeout(dataSource.query('SELECT 1'), READINESS_DB_TIMEOUT_MS);
+      await withTimeout(dataSource.query('SELECT 1'), DB_CHECK_TIMEOUT_MS);
       res.json({ status: 'ok' });
     } catch (err) {
-      logger.warn({ err }, 'readiness check failed: database unavailable');
+      logger.warn({ err }, 'readiness check failed');
       res.status(503).json({ status: 'database_unavailable' });
     }
   });

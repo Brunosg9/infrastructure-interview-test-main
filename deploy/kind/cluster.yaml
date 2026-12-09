@@ -1,6 +1,4 @@
-# Local cluster that mimics a production topology: one control plane and
-# three workers, each labelled as a different availability zone, so that
-# zone-aware scheduling (topology spread, PDBs) behaves as it would in a cloud.
+# 1 control plane + 3 workers, one per simulated zone.
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 name: posts

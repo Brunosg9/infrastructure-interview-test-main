@@ -8,20 +8,17 @@ import { logger } from './logger';
 import { httpMetrics, registry } from './metrics';
 import { postsRouter } from './posts/posts.router';
 
-export interface AppDependencies {
+export interface AppDeps {
   dataSource: DataSource;
   isShuttingDown: () => boolean;
 }
 
-/** Builds the Express application. Kept free of side effects (no listen) so it can be tested. */
-export function createApp({ dataSource, isShuttingDown }: AppDependencies): Express {
+export function createApp({ dataSource, isShuttingDown }: AppDeps): Express {
   const app = express();
 
   app.use(helmet());
 
-  // Operational endpoints are registered first: probes and scrapes are not
-  // access-logged and not counted in the HTTP metrics. They are not exposed
-  // outside the cluster (the gateway only routes /posts).
+  // Internal endpoints first: not logged, not measured, not routed by the gateway.
   app.use(healthRouter({ dataSource, isShuttingDown }));
   app.get('/metrics', async (_req, res) => {
     res.type(registry.contentType).send(await registry.metrics());
@@ -30,7 +27,6 @@ export function createApp({ dataSource, isShuttingDown }: AppDependencies): Expr
   app.use(
     pinoHttp({
       logger,
-      // Compact access log: no headers (they may carry tokens and they inflate log volume).
       serializers: {
         req: (req: { id: unknown; method: string; url: string }) => ({
           id: req.id,

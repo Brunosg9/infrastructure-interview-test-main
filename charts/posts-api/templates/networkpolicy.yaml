@@ -1,6 +1,5 @@
 {{- if .Values.networkPolicy.enabled }}
-# Least-privilege network access: only the gateway may call the API, and the
-# API may only reach DNS and the database.
+# In: gateway only. Out: DNS and database only.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

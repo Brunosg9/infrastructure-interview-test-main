@@ -4,7 +4,7 @@ import { collectDefaultMetrics, Histogram, Registry } from 'prom-client';
 export const registry = new Registry();
 collectDefaultMetrics({ register: registry });
 
-const httpRequestDuration = new Histogram({
+const duration = new Histogram({
   name: 'http_request_duration_seconds',
   help: 'Duration of HTTP requests in seconds',
   labelNames: ['method', 'route', 'status_code'] as const,
@@ -12,17 +12,14 @@ const httpRequestDuration = new Histogram({
   registers: [registry],
 });
 
-/**
- * Records request latency per route template (e.g. `/posts/:id`), never per
- * raw URL, to keep label cardinality bounded.
- */
+// Label by route template (/posts/:id), not raw URL, to keep cardinality low.
 export const httpMetrics: RequestHandler = (req, res, next) => {
-  const stopTimer = httpRequestDuration.startTimer();
+  const end = duration.startTimer();
   res.on('finish', () => {
     const route = req.route
       ? `${req.baseUrl}${req.route.path as string}`.replace(/\/$/, '') || '/'
       : 'unmatched';
-    stopTimer({ method: req.method, route, status_code: String(res.statusCode) });
+    end({ method: req.method, route, status_code: String(res.statusCode) });
   });
   next();
 };

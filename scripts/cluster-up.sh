@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Creates the local kind cluster (3 workers in 3 "zones") and installs the
-# platform add-ons the application relies on. Idempotent: safe to re-run.
+# Creates the 3-zone kind cluster and its add-ons. Safe to re-run.
 # shellcheck source=scripts/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 require docker kind kubectl helm
@@ -15,12 +14,11 @@ fi
 log "starting cloud-provider-kind $CLOUD_PROVIDER_KIND_VERSION (LoadBalancer Services)"
 if [[ -z "$(docker ps -q -f name=^cloud-provider-kind$)" ]]; then
   docker rm -f cloud-provider-kind >/dev/null 2>&1 || true
+  # Gateway API disabled here: its CRDs conflict with Envoy Gateway.
   docker run -d --name cloud-provider-kind --restart unless-stopped --network kind \
     -v /var/run/docker.sock:/var/run/docker.sock \
     "registry.k8s.io/cloud-provider-kind/cloud-controller-manager:${CLOUD_PROVIDER_KIND_VERSION}" \
     --gateway-channel=disabled --enable-default-ingress=false >/dev/null
-  # Only LoadBalancer Services are needed from it: its built-in Gateway API
-  # support would install CRDs that conflict with Envoy Gateway's.
 fi
 
 log "installing metrics-server $METRICS_SERVER_CHART_VERSION (required by the HPA)"

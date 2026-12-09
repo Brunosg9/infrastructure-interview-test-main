@@ -20,7 +20,6 @@ spec:
           type: Utilization
           averageUtilization: {{ .Values.autoscaling.targetCPUUtilizationPercentage }}
   behavior:
-    # Scale up fast on traffic spikes, scale down slowly to avoid flapping.
     scaleUp:
       stabilizationWindowSeconds: 0
       policies:

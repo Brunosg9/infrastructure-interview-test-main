@@ -1,7 +1,4 @@
-/**
- * Integration tests against a real MariaDB. Requires the DB_* variables
- * (see .env.example); `docker compose run --rm test` provides them.
- */
+// Needs a MariaDB and DB_* variables: make test-integration
 import request from 'supertest';
 import type { DataSource } from 'typeorm';
 import { createApp } from '../../src/app';

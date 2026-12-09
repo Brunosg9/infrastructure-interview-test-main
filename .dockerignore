@@ -1,4 +1,3 @@
-# Allow-list: only what the image build needs is sent to the build context.
 *
 !package.json
 !package-lock.json

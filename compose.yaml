@@ -1,7 +1,5 @@
-# Local stack: MariaDB + migrations + API, built from the production Dockerfile.
-#   docker compose up --build        -> http://localhost:3000/posts
-#   docker compose down -v           -> stop and wipe data
-# Credentials below are local-only placeholders.
+# docker compose up --build api   -> http://localhost:3000/posts
+# Local-only credentials.
 
 x-db-env: &db-env
   DB_HOST: db
@@ -18,7 +16,7 @@ services:
       MARIADB_USER: posts
       MARIADB_PASSWORD: posts-local
     ports:
-      - '127.0.0.1:3306:3306' # for `npm run dev` on the host; loopback only
+      - '127.0.0.1:3306:3306'
     healthcheck:
       test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
       interval: 5s
@@ -48,8 +46,7 @@ services:
       migrate:
         condition: service_completed_successfully
 
-  # Integration tests (`make test-integration`), using the build stage that
-  # has dev dependencies. They recreate the schema: local data is wiped.
+  # make test-integration (wipes local data)
   test:
     profiles: ['test']
     build:

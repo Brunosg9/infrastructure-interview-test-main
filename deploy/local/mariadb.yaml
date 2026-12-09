@@ -1,10 +1,5 @@
-# LOCAL ENVIRONMENT ONLY.
-# A single MariaDB instance so the application can be exercised end to end in
-# kind. In production the database is a managed, Multi-AZ service
-# (e.g. Amazon RDS / Cloud SQL) — see docs/adr/0004-kubernetes-deployment.md.
-#
-# Credentials come from the `posts-db` Secret, created by scripts/deploy.sh
-# with random values; they are never committed.
+# Local only. Production uses a managed Multi-AZ database.
+# Credentials: Secret posts-db (created by scripts/deploy.sh).
 apiVersion: v1
 kind: Service
 metadata:

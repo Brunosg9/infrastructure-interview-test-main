@@ -1,12 +1,10 @@
-// Load test with a realistic read-heavy mix (80% list, 10% read, 10% write).
-// Fails (non-zero exit) when the service level objectives below are not met.
-//
-//   BASE_URL=http://<gateway> RATE=100 DURATION=1m k6 run tests/load/load.js
+// 80% list, 10% read, 10% write. Fails if the thresholds are not met.
+// BASE_URL=http://<gateway> RATE=100 DURATION=1m k6 run tests/load/load.js
 import http from 'k6/http';
 import { check } from 'k6';
 
 const BASE_URL = __ENV.BASE_URL;
-const RATE = Number(__ENV.RATE || 100); // requests per second at steady state
+const RATE = Number(__ENV.RATE || 100); // req/s
 const DURATION = __ENV.DURATION || '1m';
 
 export const options = {

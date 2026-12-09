@@ -13,7 +13,6 @@ spec:
   strategy:
     type: RollingUpdate
     rollingUpdate:
-      # Never drop below the desired capacity during a rollout.
       maxUnavailable: 0
       maxSurge: 25%
   selector:
@@ -54,14 +53,11 @@ spec:
         - topologyKey: {{ $c.topologyKey }}
           maxSkew: {{ $c.maxSkew }}
           whenUnsatisfiable: {{ $c.whenUnsatisfiable }}
-          # Ignore tainted nodes (cordoned, unreachable) when computing skew, so
-          # replicas from a lost zone are rescheduled in the remaining ones.
-          nodeTaintsPolicy: Honor
+          nodeTaintsPolicy: Honor # reschedule pods from a lost zone into the others
           labelSelector:
             matchLabels:
               {{- include "posts-api.selectorLabels" $ | nindent 14 }}
               app.kubernetes.io/component: api
-          # Spread each ReplicaSet independently, so rollouts stay balanced.
           matchLabelKeys:
             - pod-template-hash
         {{- end }}
