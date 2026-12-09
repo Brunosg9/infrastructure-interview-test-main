@@ -1,0 +1,50 @@
+# Local stack: MariaDB + migrations + API, built from the production Dockerfile.
+#   docker compose up --build        -> http://localhost:3000/posts
+#   docker compose down -v           -> stop and wipe data
+# Credentials below are local-only placeholders.
+
+x-db-env: &db-env
+  DB_HOST: db
+  DB_USER: posts
+  DB_PASSWORD: posts-local
+  DB_NAME: posts
+
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: root-local
+      MARIADB_DATABASE: posts
+      MARIADB_USER: posts
+      MARIADB_PASSWORD: posts-local
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - db-data:/var/lib/mysql
+
+  migrate:
+    build: .
+    image: posts-api:local
+    command: ['dist/migrate.js']
+    environment: *db-env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    image: posts-api:local
+    environment:
+      <<: *db-env
+      LOG_LEVEL: info
+    ports:
+      - '3000:3000'
+    read_only: true
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  db-data:

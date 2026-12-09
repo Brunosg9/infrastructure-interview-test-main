@@ -11,8 +11,8 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/server.js",
     "migrate": "node dist/migrate.js",
-    "dev": "node --watch -r ts-node/register src/server.ts",
-    "typeorm": "typeorm-ts-node-commonjs -d src/cli-data-source.ts",
+    "dev": "tsx watch src/server.ts",
+    "typeorm": "npm run -s build && typeorm -d dist/cli-data-source.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -44,7 +44,7 @@
     "prettier": "^3.10.2",
     "supertest": "^7.3.2",
     "ts-jest": "^29.4.15",
-    "ts-node": "^10.9.2",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.75.0"
   }

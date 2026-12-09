@@ -27,7 +27,22 @@ export function createApp({ dataSource, isShuttingDown }: AppDependencies): Expr
     res.type(registry.contentType).send(await registry.metrics());
   });
 
-  app.use(pinoHttp({ logger }));
+  app.use(
+    pinoHttp({
+      logger,
+      // Compact access log: no headers (they may carry tokens and they inflate log volume).
+      serializers: {
+        req: (req: { id: unknown; method: string; url: string }) => ({
+          id: req.id,
+          method: req.method,
+          url: req.url,
+        }),
+        res: (res: { statusCode: number }) => ({ statusCode: res.statusCode }),
+      },
+      customLogLevel: (_req, res, err) =>
+        err || res.statusCode >= 500 ? 'error' : res.statusCode >= 400 ? 'warn' : 'info',
+    }),
+  );
   app.use(httpMetrics);
   app.use(express.json({ limit: '100kb' }));
 
