@@ -16,6 +16,8 @@ coverage/
 *.tfstate.*
 *.tfplan
 .terraform.lock.hcl.bak
+# kubeconfig written by the kind provider (contains cluster credentials)
+terraform/**/*-config
 
 # Helm
 charts/*/charts/
