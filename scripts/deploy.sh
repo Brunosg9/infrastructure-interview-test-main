@@ -4,6 +4,7 @@
 #
 #   ./scripts/deploy.sh                 # build from the working tree
 #   SKIP_BUILD=1 IMAGE_TAG=1.2.3 ...    # deploy an already built/published tag
+# shellcheck source=scripts/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 require docker kind kubectl helm
 

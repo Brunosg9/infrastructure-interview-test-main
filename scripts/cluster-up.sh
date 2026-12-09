@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Creates the local kind cluster (3 workers in 3 "zones") and installs the
 # platform add-ons the application relies on. Idempotent: safe to re-run.
+# shellcheck source=scripts/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 require docker kind kubectl helm
 
-if kind get clusters 2>/dev/null | grep -qx "$CLUSTER_NAME"; then
+if grep -qx "$CLUSTER_NAME" < <(kind get clusters 2>/dev/null); then
   log "cluster '$CLUSTER_NAME' already exists"
 else
   log "creating kind cluster '$CLUSTER_NAME'"

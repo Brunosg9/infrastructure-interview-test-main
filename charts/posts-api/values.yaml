@@ -99,6 +99,11 @@ httpRoute:
   timeouts:
     request: 10s
 
+# Implementation-specific extras, used when the Gateway is Envoy Gateway.
+envoyGateway:
+  backendTrafficPolicy:
+    enabled: true
+
 networkPolicy:
   enabled: true
   # Namespaces allowed to reach the pods (the gateway data plane).

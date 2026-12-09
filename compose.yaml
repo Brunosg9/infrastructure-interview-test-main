@@ -17,6 +17,8 @@ services:
       MARIADB_DATABASE: posts
       MARIADB_USER: posts
       MARIADB_PASSWORD: posts-local
+    ports:
+      - '127.0.0.1:3306:3306' # for `npm run dev` on the host; loopback only
     healthcheck:
       test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
       interval: 5s
@@ -45,6 +47,24 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+
+  # Integration tests (`make test-integration`), using the build stage that
+  # has dev dependencies. They recreate the schema: local data is wiped.
+  test:
+    profiles: ['test']
+    build:
+      context: .
+      target: build
+    command: ['npx', 'jest', '--selectProjects', 'integration', '--runInBand']
+    environment:
+      <<: *db-env
+      NODE_ENV: test
+    volumes:
+      - ./test:/app/test:ro
+      - ./jest.config.js:/app/jest.config.js:ro
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   db-data:

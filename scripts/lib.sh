@@ -4,6 +4,8 @@
 
 set -euo pipefail
 
+# Variables below are consumed by the scripts that source this file.
+# shellcheck disable=SC2034
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 CLUSTER_NAME="${CLUSTER_NAME:-posts}"

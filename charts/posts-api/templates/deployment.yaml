@@ -54,6 +54,9 @@ spec:
         - topologyKey: {{ $c.topologyKey }}
           maxSkew: {{ $c.maxSkew }}
           whenUnsatisfiable: {{ $c.whenUnsatisfiable }}
+          # Ignore tainted nodes (cordoned, unreachable) when computing skew, so
+          # replicas from a lost zone are rescheduled in the remaining ones.
+          nodeTaintsPolicy: Honor
           labelSelector:
             matchLabels:
               {{- include "posts-api.selectorLabels" $ | nindent 14 }}
