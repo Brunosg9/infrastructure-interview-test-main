@@ -2,7 +2,7 @@
 # live in values-<env>.yaml files next to this one.
 
 image:
-  repository: docker.io/CHANGE_ME/posts-api
+  repository: docker.io/soyinha/posts-api
   # Defaults to the chart's appVersion. Never use a mutable tag like `latest`.
   tag: ''
   # Optional: pin by digest (takes precedence over the tag).

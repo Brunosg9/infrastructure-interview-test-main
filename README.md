@@ -6,6 +6,12 @@ Kubernetes**. The original assignment is kept in
 [docs/assignment.md](docs/assignment.md); every decision is explained in
 [docs/adr](docs/adr).
 
+**Published image**: [`docker.io/soyinha/posts-api`](https://hub.docker.com/r/soyinha/posts-api)
+
+```sh
+docker pull docker.io/soyinha/posts-api:1.0.0
+```
+
 ```text
                   ┌──────────────── kind cluster (3 worker nodes = 3 zones) ────────────────┐
  client ──HTTP──▶ │ LoadBalancer ─▶ Envoy Gateway proxy ×3 ─HTTPRoute /posts─▶ posts-api ×3+ │
@@ -148,15 +154,15 @@ Reference results on a laptop (kind, WSL2) are in
   packages, base image digests, GitHub Actions (pinned by digest) and the
   pinned add-on versions in `scripts/lib.sh`.
 
-Repository settings needed for publishing: variables `DOCKERHUB_NAMESPACE`,
-`DOCKERHUB_USERNAME`; secrets `DOCKERHUB_TOKEN` (access token, not a password)
-and `RELEASE_PLEASE_TOKEN`.
+Repository secrets needed for publishing: `DOCKERHUB_TOKEN` (a Docker Hub
+access token with read/write scope, never the account password) and
+`RELEASE_PLEASE_TOKEN`.
 
 Deploying a published version to a cluster:
 
 ```sh
 helm upgrade --install posts-api charts/posts-api -n posts \
-  --set image.repository=docker.io/<namespace>/posts-api --set image.tag=<version> \
+  --set image.tag=<version> \
   --set database.host=<database host> --wait
 ```
 
