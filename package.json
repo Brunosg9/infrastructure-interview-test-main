@@ -1,43 +1,51 @@
 {
-  "name": "typeorm-typescript-express-example",
-  "version": "0.0.1",
-  "description": "Example how to use Express and TypeORM with TypeScript.",
+  "name": "posts-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sample posts REST API (Express + TypeORM), packaged for Kubernetes.",
   "license": "MIT",
-  "readmeFilename": "README.md",
-  "author": {
-    "name": "Umed Khudoiberdiev",
-    "email": "pleerock.me@gmail.com"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/typeorm/typescript-express-example.git"
-  },
-  "bugs": {
-    "url": "https://github.com/typeorm/typescript-express-example/issues"
-  },
-  "tags": [
-    "orm",
-    "typescript",
-    "typescript-orm",
-    "typeorm-sample",
-    "typeorm-example",
-    "typeorm-express-example"
-  ],
-  "devDependencies": {
-    "@types/body-parser": "^1.16.8",
-    "@types/express": "^4.11.1",
-    "@types/node": "^9.6.5",
-    "typescript": "^3.3.3333",
-    "ts-node-dev": "^1.1.8"
-  },
-  "dependencies": {
-    "body-parser": "^1.18.2",
-    "express": "^4.16.3",
-    "mysql": "^2.15.0",
-    "typeorm": "^0.2.0"
+  "engines": {
+    "node": ">=22 <23"
   },
   "scripts": {
-    "start": "tsc && node src/index.js",
-    "typeorm": "ts-node-dev ./node_modules/typeorm/cli.js"
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "migrate": "node dist/migrate.js",
+    "dev": "node --watch -r ts-node/register src/server.ts",
+    "typeorm": "typeorm-ts-node-commonjs -d src/cli-data-source.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "jest --selectProjects unit integration --runInBand --coverage",
+    "test:unit": "jest --selectProjects unit",
+    "test:integration": "jest --selectProjects integration --runInBand"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "helmet": "^8.3.1",
+    "mysql2": "^3.26.1",
+    "pino": "^9.14.0",
+    "pino-http": "^10.5.0",
+    "prom-client": "^15.1.3",
+    "reflect-metadata": "^0.2.2",
+    "typeorm": "^1.1.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/express": "^5.0.6",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.20.7",
+    "@types/supertest": "^6.0.3",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "jest": "^30.5.2",
+    "prettier": "^3.10.2",
+    "supertest": "^7.3.2",
+    "ts-jest": "^29.4.15",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0"
   }
 }
