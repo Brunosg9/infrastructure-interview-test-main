@@ -1,0 +1,15 @@
+# Overrides for the local kind cluster (see scripts/).
+image:
+  repository: posts-api
+  tag: local
+  pullPolicy: Never # image is side-loaded with `kind load docker-image`
+
+database:
+  host: mariadb
+  existingSecret: posts-db
+
+autoscaling:
+  maxReplicas: 6
+
+app:
+  logLevel: debug

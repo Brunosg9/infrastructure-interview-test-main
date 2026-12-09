@@ -1,0 +1,9 @@
+posts-api {{ include "posts-api.imageTag" . }} deployed to namespace {{ .Release.Namespace }}.
+
+Check the rollout and how pods are spread across zones:
+  kubectl -n {{ .Release.Namespace }} rollout status deploy/{{ include "posts-api.fullname" . }}
+  kubectl -n {{ .Release.Namespace }} get pods -l app.kubernetes.io/instance={{ .Release.Name }} -o wide
+{{- if .Values.httpRoute.enabled }}
+
+The API is exposed through the Gateway {{ (index .Values.httpRoute.parentRefs 0).namespace }}/{{ (index .Values.httpRoute.parentRefs 0).name }} at {{ .Values.httpRoute.pathPrefix }}.
+{{- end }}
