@@ -1,3 +1,31 @@
-node_modules
-src/**/*.js
-src/**/*.js.map
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+coverage/
+
+# Local environment (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+.terraform.lock.hcl.bak
+
+# Helm
+charts/*/charts/
+*.tgz
+
+# Test artifacts
+tests/load/results/
+
+# OS / editor
+.DS_Store
+*Zone.Identifier
+.idea/
+.vscode/
