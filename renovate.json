@@ -1,0 +1,49 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "docker:pinDigests",
+    "helpers:pinGitHubActionDigests",
+    ":semanticCommits"
+  ],
+  "schedule": ["before 6am on monday"],
+  "packageRules": [
+    {
+      "description": "Group non-major npm updates to limit PR noise",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "npm non-major"
+    },
+    {
+      "description": "Keep the Node.js runtime on the LTS line",
+      "matchPackageNames": ["node", "@types/node"],
+      "allowedVersions": "<23"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Envoy Gateway version pinned in scripts/lib.sh",
+      "managerFilePatterns": ["/^scripts/lib\\.sh$/"],
+      "matchStrings": ["ENVOY_GATEWAY_VERSION:-(?<currentValue>[^}]+)}"],
+      "datasourceTemplate": "docker",
+      "depNameTemplate": "docker.io/envoyproxy/gateway-helm"
+    },
+    {
+      "customType": "regex",
+      "description": "cloud-provider-kind version pinned in scripts/lib.sh",
+      "managerFilePatterns": ["/^scripts/lib\\.sh$/"],
+      "matchStrings": ["CLOUD_PROVIDER_KIND_VERSION:-(?<currentValue>[^}]+)}"],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "kubernetes-sigs/cloud-provider-kind"
+    },
+    {
+      "customType": "regex",
+      "description": "kind version pinned in the CI workflow",
+      "managerFilePatterns": ["/^\\.github/workflows/ci\\.yaml$/"],
+      "matchStrings": ["KIND_VERSION: (?<currentValue>v[\\d.]+)"],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "kubernetes-sigs/kind"
+    }
+  ]
+}
