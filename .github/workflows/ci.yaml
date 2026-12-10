@@ -77,7 +77,7 @@ jobs:
           docker run --rm -i ghcr.io/yannh/kubeconform:latest -strict -summary \
             -schema-location default \
             -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
-            - < <(cat rendered.yaml; echo '---'; cat deploy/local/*.yaml)
+            - < <(cat rendered.yaml; for f in deploy/local/*.yaml; do echo '---'; cat "$f"; done)
 
   image:
     name: build and scan image
